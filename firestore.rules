@@ -1,0 +1,80 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // -------------------------------------------------------------------------
+    // 0. Global Safety Net
+    // -------------------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      // In this system, we consider the first authenticated user an admin for simplicity, 
+      // or you can check for a specific email or UID. 
+      // For demo purposes, we will check if the user exists in an 'admins' collection.
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // -------------------------------------------------------------------------
+    // Events
+    // -------------------------------------------------------------------------
+    match /events/{eventId} {
+      allow read: if true; // Public can see events
+      allow write: if isAdmin(); // Only admins can create/update events
+    }
+
+    // -------------------------------------------------------------------------
+    // Participants
+    // -------------------------------------------------------------------------
+    match /participants/{participantId} {
+      allow read: if (isSignedIn() && (resource.data.email == request.auth.token.email || isAdmin())) || (resource.data.certificateHash != null);
+      allow create: if isSignedIn() && 
+                      request.resource.data.email == request.auth.token.email &&
+                      request.resource.data.isVerified == false &&
+                      request.resource.data.feedbackSubmitted == false;
+      allow update: if isAdmin() || (isSignedIn() && resource.data.email == request.auth.token.email && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['feedbackSubmitted', 'certificateHash']));
+    }
+
+    // -------------------------------------------------------------------------
+    // Attendance
+    // -------------------------------------------------------------------------
+    match /attendance/{attendanceId} {
+      allow read: if isSignedIn() && (resource.data.participantId == getParticipantIdForUser() || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    function getParticipantIdForUser() {
+      // Helper to find participant doc for the auth user (simplified)
+      return request.auth.uid; 
+    }
+
+    // -------------------------------------------------------------------------
+    // Feedback
+    // -------------------------------------------------------------------------
+    match /feedback/{feedbackId} {
+      allow read: if isAdmin();
+      allow create: if isSignedIn() && 
+                      request.resource.data.participantId != null &&
+                      existsAfter(/databases/$(database)/documents/participants/$(request.resource.data.participantId));
+    }
+
+    // -------------------------------------------------------------------------
+    // Admins
+    // -------------------------------------------------------------------------
+    match /admins/{adminId} {
+      allow read: if isSignedIn();
+      allow write: if false; // System defined
+    }
+  }
+}

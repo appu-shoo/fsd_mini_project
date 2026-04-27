@@ -1,0 +1,75 @@
+{
+  "entities": {
+    "Event": {
+      "title": "Event",
+      "description": "Campus event details",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the event" },
+        "type": { "type": "string", "enum": ["FEST", "DRIVE"], "description": "Event category" },
+        "date": { "type": "string", "format": "date", "description": "Date of the event" },
+        "stages": { "type": "array", "description": "List of stages/rounds" }
+      },
+      "required": ["name", "type", "date", "stages"]
+    },
+    "Participant": {
+      "title": "Participant",
+      "description": "Student registration for an event",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "eventId": { "type": "string" },
+        "transactionId": { "type": "string" },
+        "receiptUrl": { "type": "string" },
+        "isVerified": { "type": "boolean" },
+        "feedbackSubmitted": { "type": "boolean" },
+        "certificateHash": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "name", "email", "eventId", "transactionId", "receiptUrl"]
+    },
+    "Attendance": {
+      "title": "Attendance",
+      "description": "Stage-wise attendance records",
+      "type": "object",
+      "properties": {
+        "participantId": { "type": "string" },
+        "eventId": { "type": "string" },
+        "stages": { "type": "object", "description": "Map of stage names to boolean attendance" }
+      },
+      "required": ["participantId", "eventId", "stages"]
+    },
+    "Feedback": {
+      "title": "Feedback",
+      "description": "Post-event student feedback",
+      "type": "object",
+      "properties": {
+        "participantId": { "type": "string" },
+        "eventId": { "type": "string" },
+        "rating": { "type": "integer" },
+        "comments": { "type": "string" }
+      },
+      "required": ["participantId", "eventId", "rating", "comments"]
+    }
+  },
+  "firestore": {
+    "events": {
+      "schema": "Event",
+      "description": "Collection of available events"
+    },
+    "participants": {
+      "schema": "Participant",
+      "description": "Student registrations"
+    },
+    "attendance": {
+      "schema": "Attendance",
+      "description": "Record of who attended which stage"
+    },
+    "feedback": {
+      "schema": "Feedback",
+      "description": "Student feedback records"
+    }
+  }
+}

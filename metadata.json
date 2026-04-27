@@ -1,0 +1,13 @@
+{
+  "name": "CampusVault",
+  "description": "A comprehensive campus event management system with transaction verification, stage-wise attendance, feedback loops, and secure QR-enabled certificate generation.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "Firebase",
+    "QR Code Generation",
+    "PDF Generation",
+    "Admin Dashboard"
+  ]
+}

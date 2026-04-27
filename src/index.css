@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer components {
+  .bento-card {
+    @apply bg-slate-800/40 border border-slate-700/50 rounded-3xl p-6 transition-all duration-300;
+  }
+  
+  .bento-card:hover {
+    @apply border-slate-500/50 bg-slate-800/60 shadow-xl shadow-blue-900/10;
+  }
+}
+
+body {
+  @apply bg-[#0F172A] text-slate-100 antialiased;
+}
+
+.animate-spin-slow {
+  animation: spin 8s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
